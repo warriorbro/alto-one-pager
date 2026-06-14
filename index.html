@@ -208,7 +208,7 @@ function getMaxLeverage(prod,exp,tx,fico,units,propType,city,fn,mf){
   let cuts=[];
   if(fico<680&&fico>=660){if(mLTAIV)mLTAIV-=10;if(mLTC)mLTC-=10;if(mLTARV)mLTARV-=10;cuts.push('FICO<680 −10%');}
   const msa5=['austin','bay area','boise','baltimore','chicago','detroit','sacramento','san jose'];const cl=city.toLowerCase();
-  if(msa5.some(m=>cl.includes(m))){if(mLTC)mLTC-=5;if(mLTAIV)mLTAIV-=5;if(mLTARV)mLTARV-=5;cuts.push('MSA −5%');}
+  if(msa5.some(m=>cl.includes(m))){if(mLTC)mLTC-=5;cuts.push('MSA −5% LTC');}
   if(propType==='condo'){if(mLTC)mLTC-=10;if(mLTAIV)mLTAIV-=10;if(mLTARV)mLTARV-=10;cuts.push('Condo −10%');}
   if(mf||units>4){mLTAIV=mLTAIV?Math.min(mLTAIV,80):80;mLTC=mLTC?Math.min(mLTC,80):80;mLTARV=mLTARV?Math.min(mLTARV,70):70;cuts.push('MF cap 80/70');}
   if(fn){if(mLTAIV)mLTAIV-=5;if(mLTC)mLTC-=5;if(mLTARV)mLTARV-=5;cuts.push('Foreign −5%');}
@@ -316,9 +316,9 @@ function generate(){
   const tenHold=0.10*holdback;
   const delta=Math.max(0,budget-holdback);
   const deltaUsed=ignoreDelta?0:delta;
-  const totalLQ=closing+sixMo+tenHold+deltaUsed;
-  if(delta>0.15*budget&&budget>0)excs.push('Unfinanced budget delta '+fmt(delta)+' exceeds 15% of budget');
   const downPay=(tx==='purchase')?Math.max(0,aiv-day1):0;
+  const totalLQ=closing+sixMo+tenHold+deltaUsed+downPay;
+  if(delta>0.15*budget&&budget>0)excs.push('Unfinanced budget delta '+fmt(delta)+' exceeds 15% of budget');
   const fundsToClose=(tx==='purchase')?(downPay+reserves+closing):(payoff+reserves+closing-day1);
 
   // verdict color
@@ -356,7 +356,7 @@ function renderOP(){
   let funds=rrow(d.tx==='purchase'?'Purchase downpayment':'Payoff amount',fmt(d.tx==='purchase'?d.downPay:d.payoff))+rrow('Interest reserves',fmt(d.reserves))+rrow('Closing costs (6%)',fmt(d.closing))+rrow('(Day 1 funding)',fmt(d.day1))+rtot('Total funds to close',fmt(d.fundsToClose));
   document.getElementById('boxFunds').innerHTML=funds;
 
-  let liq=rrow('Closing costs @ 6%',fmt(d.closing))+rrow('6 month int pmt',fmt(d.sixMo))+rrow('10% holdback',fmt(d.tenHold))+rrow('Delta (budget − holdback)'+(d.ignoreDelta?' — ignored':''),fmt(d.deltaUsed))+rtot('Total liquidity needed',fmt(d.totalLQ));
+  let liq=rrow('Closing costs @ 6%',fmt(d.closing))+rrow('6 month int pmt',fmt(d.sixMo))+rrow('10% holdback',fmt(d.tenHold))+rrow('Delta (budget − holdback)'+(d.ignoreDelta?' — ignored':''),fmt(d.deltaUsed))+(d.tx==='purchase'?rrow('Purchase downpayment',fmt(d.downPay)):'')+rtot('Total liquidity needed',fmt(d.totalLQ));
   document.getElementById('boxLiq').innerHTML=liq;
 
   // narrative description

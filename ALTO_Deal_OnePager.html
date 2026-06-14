@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALTO Capital — Deal One-Pager</title>
+<style>
+  :root{
+    /* ALTO palette: tangerine + black */
+    --tangerine:#F47B20;--tangerine-dk:#C85E0E;--tangerine-lt:#FDEEE0;
+    --green:#F47B20;--green-dk:#C85E0E;--green-lt:#FDEEE0;   /* primary/CTA -> tangerine */
+    --navy:#1A1A1A;--navy-lt:#F0F0F0;                          /* section headers -> black */
+    --orange:#F47B20;--orange-lt:#FDEEE0;                      /* liquidity headers -> tangerine */
+    --red:#A32D2D;--red-lt:#FCEBEB;--amber:#9A5B12;--amber-lt:#FDEEE0;
+    --ink:#1a1a1a;--muted:#5f5e5a;--hint:#8a8a85;--line:#e6e3dd;--line2:#cfccc4;
+    --surface:#f5f3ee;--white:#fff;--bluecell:#FBF1E8;--radius:8px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#faf9f5;color:var(--ink);line-height:1.45;padding:24px}
+  .wrap{max-width:980px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .logo{font-size:20px;font-weight:700}.logo span{color:var(--green)}
+  .tagline{font-size:12px;color:var(--muted);margin-top:2px}
+  .panel{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin-bottom:18px}
+  .panel-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--navy);margin-bottom:14px;padding-bottom:6px;border-bottom:2px solid var(--navy)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .grid4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px}
+  .field{display:flex;flex-direction:column;gap:3px}
+  .field label{font-size:12px;color:var(--muted)}
+  .field input,.field select{font-size:14px;padding:8px 10px;border:1px solid var(--line2);border-radius:6px;background:var(--bluecell);color:var(--ink);width:100%;font-family:inherit}
+  .field input:focus,.field select:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(29,158,117,.12)}
+  .flag{font-size:11px;min-height:13px}.flag.ok{color:var(--green-dk)}.flag.warn{color:var(--amber)}.flag.bad{color:var(--red)}
+  .note{font-size:11px;color:var(--hint)}
+  .check-group{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:4px}
+  .chk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink);cursor:pointer}
+  .chk input{width:16px;height:16px;accent-color:var(--green);cursor:pointer}
+  .sub{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--hint);margin:14px 0 6px}
+  .btn{padding:11px 26px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;border:1px solid var(--green);background:var(--green);color:#fff;font-family:inherit}
+  .btn:hover{background:var(--green-dk)}
+  .btn.sec{background:#fff;color:var(--ink);border-color:var(--line2)}.btn.sec:hover{background:var(--surface)}
+  .btn-row{display:flex;gap:10px}
+  /* one-pager output */
+  #op{display:none}
+  .op-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--green);padding-bottom:10px;margin-bottom:16px}
+  .op-title{font-size:18px;font-weight:700}.op-meta{font-size:11px;color:var(--muted);margin-top:3px}
+  .op-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .box{border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:14px}
+  .box-h{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#fff;background:var(--navy);padding:7px 12px}
+  .box-h.orange{background:var(--orange)}
+  .box-b{padding:10px 12px}
+  .r{display:flex;justify-content:space-between;padding:3px 0;font-size:13px}
+  .r .k{color:var(--muted)}.r .v{font-weight:600}
+  .r.tot{border-top:1px solid var(--line2);margin-top:4px;padding-top:6px;font-weight:700}
+  table.lev{width:100%;border-collapse:collapse;font-size:13px}
+  table.lev th{text-align:right;font-size:10px;text-transform:uppercase;color:var(--hint);font-weight:700;padding:4px 6px;border-bottom:1px solid var(--line)}
+  table.lev th:first-child{text-align:left}
+  table.lev td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right}
+  table.lev td:first-child{text-align:left;color:var(--muted)}
+  .pillok{color:var(--green-dk);font-weight:700}.pillbad{color:var(--red);font-weight:700}
+  .desc{border-radius:8px;padding:14px 16px;margin-top:4px;font-size:13px;line-height:1.6}
+  .desc.green{background:#F4F2EE;border-left:5px solid var(--ink)}
+  .desc.amber{background:var(--tangerine-lt);border-left:5px solid var(--tangerine)}
+  .desc.red{background:var(--red-lt);border-left:5px solid #D24A47}
+  .desc-h{font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+  .desc ul{margin:6px 0 0 18px;padding:0}.desc li{margin:2px 0}
+  .binding{font-size:11px;color:var(--orange);margin-top:6px;font-style:italic}
+  .footer{margin-top:14px;font-size:11px;color:var(--hint);text-align:center}
+  @media(max-width:720px){.grid2,.grid3,.grid4,.op-cols{grid-template-columns:1fr}}
+  @media print{body{background:#fff;padding:0}#inputPanel,.topbar,.btn-row,.no-print{display:none!important}.panel{border:none;padding:0}#op{display:block!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div><div class="logo">Alto <span>Deal One-Pager</span></div><div class="tagline">Pre-UW screen · RTL Guidelines V5 (4/24/26)</div></div>
+  </div>
+
+  <!-- INPUT PANEL -->
+  <div class="panel" id="inputPanel">
+    <div class="panel-title">Fill the blue cells</div>
+
+    <div class="grid4">
+      <div class="field" style="grid-column:span 2"><label>Loan Officer</label><input type="text" id="loName" placeholder="Your name"></div>
+      <div class="field" style="grid-column:span 2"><label>ALTOmator #</label><input type="text" id="altomator" placeholder="e.g. ALTO-2026-0682"></div>
+      <div class="field"><label>Date</label><input type="date" id="date"></div>
+      <div class="field"><label>Days to close</label><input type="number" id="daysToClose" value="30"></div>
+      <div class="field" style="grid-column:span 2"><label>Sponsor(s) / guarantor</label><input type="text" id="name" placeholder="Jesus Angeles"></div>
+      <div class="field" style="grid-column:span 2"><label>Vesting entity (LLC) <span class="note">optional</span></label><input type="text" id="entityName" placeholder="Arsenal Property Strategies LLC"></div>
+      <div class="field" style="grid-column:span 2"><label>Property address</label><input type="text" id="address" placeholder="412 Maple St, Nashville, TN"></div>
+      <div class="field"><label>City</label><input type="text" id="city" placeholder="Nashville"></div>
+      <div class="field"><label>State</label><select id="state"><option value="">—</option><option>TX</option><option>FL</option><option>CA</option><option>NY</option><option>IL</option><option>AZ</option><option>OH</option><option>NC</option><option>GA</option><option>TN</option><option value="other">Other</option></select></div>
+      <div class="field"><label>Experience (# projects, 36mo)</label><input type="number" id="exp" value="0" min="0" oninput="showTier()"><span class="flag" id="tierFlag"></span></div>
+      <div class="field"><label>FICO</label><input type="number" id="fico" placeholder="725" oninput="checkFico()"><span class="flag" id="ficoFlag"></span></div>
+      <div class="field"><label>Citizenship</label><select id="citizenship"><option value="us">US Citizen / Resident</option><option value="pr">Permanent Resident</option><option value="fn">Foreign National</option></select></div>
+      <div class="field"><label>Term (months)</label><input type="number" id="term" value="18"></div>
+      <div class="field"><label>Property type</label><select id="propType"><option value="sfr14">SFR / 1-4 unit</option><option value="condo">Condo</option><option value="mixeduse">Mixed Use</option></select></div>
+    </div>
+
+    <div class="sub">Loan type (select one)</div>
+    <div class="check-group">
+      <label class="chk"><input type="radio" name="ltype" value="guc"> GUC</label>
+      <label class="chk"><input type="radio" name="ltype" value="ff" checked> Fix &amp; Flip</label>
+      <label class="chk"><input type="radio" name="ltype" value="bridge"> Bridge</label>
+    </div>
+
+    <div class="sub">Characteristics (select all that apply)</div>
+    <div class="check-group">
+      <label class="chk"><input type="checkbox" id="cPurchase" checked> Purchase</label>
+      <label class="chk"><input type="checkbox" id="cCashout"> Cash-Out</label>
+      <label class="chk"><input type="checkbox" id="cHeavy"> Heavy Rehab</label>
+      <label class="chk"><input type="checkbox" id="cMulti"> Multifamily</label>
+      <label class="chk"><input type="checkbox" id="cMid"> Midstream</label>
+      <label class="chk"><input type="checkbox" id="cRefi"> Re-Fi / Payoff</label>
+      <label class="chk"><input type="checkbox" id="cIgnoreDelta"> Ignore Delta</label>
+    </div>
+
+    <div class="sub">Economics</div>
+    <div class="grid4">
+      <div class="field"><label>AIV / purchase price ($)</label><input type="number" id="aiv" placeholder="850000" oninput="updateTC()"></div>
+      <div class="field"><label>Rehab / constr. budget ($)</label><input type="number" id="budget" placeholder="150000" oninput="updateTC()"></div>
+      <div class="field"><label>Total cost ($) <span class="note">auto</span></label><input type="number" id="tc" readonly style="background:#f0efe9"></div>
+      <div class="field"><label>ARV ($) <span class="note">(=AIV if no rehab)</span></label><input type="number" id="arv" placeholder="1400000"></div>
+    </div>
+
+    <div class="sub">Structure inputs</div>
+    <div class="grid4">
+      <div class="field"><label>LTC (%) <span class="note">LO sets · blank = max</span></label><input type="number" id="ltcPct" step="0.25" placeholder="70.25"></div>
+      <div class="field"><label>Day 1 LTAIV (%)</label><input type="number" id="ltaivPct" step="1" placeholder="65"></div>
+      <div class="field"><label>Origination fee (%)</label><input type="number" id="origPct" step="0.25" value="2"></div>
+      <div class="field"><label>Units</label><input type="number" id="units" value="1" min="1"></div>
+      <div class="field"><label>Rate (%) <span class="note">blank = auto</span></label><input type="number" id="rate" step="0.125" placeholder="auto"></div>
+      <div class="field"><label>Interest reserves ($)</label><input type="number" id="reserves" value="0"></div>
+      <div class="field"><label>Payoff ($) <span class="note">(refi)</span></label><input type="number" id="payoff" value="0"></div>
+      <div class="field"><label>GUC exits</label><input type="number" id="gucExits" value="0" min="0"></div>
+      <div class="field"><label>Permits? (GUC)</label><select id="permits"><option value="na">N/A</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+      <div class="field"><label>Exit</label><select id="exit"><option value="sell">Sell</option><option value="rent">Rent/Hold</option><option value="refi">Refi out</option></select></div>
+    </div>
+
+    <div class="sub">Market color — one short line on the local market</div>
+    <div class="field">
+      <input type="text" id="marketColor" placeholder="e.g. North-central Austin, steady resale demand, ~45 DOM, limited new SFR supply" style="background:var(--bluecell)">
+      <span class="note">Brief context on the submarket. Woven into the description.</span>
+    </div>
+
+    <div class="sub">LO notes — borrower strengths / context (qualitative, not deal metrics)</div>
+    <div class="field">
+      <textarea id="loNotes" rows="3" placeholder="e.g. Very high net-worth individual; custom builder with 15+ yrs experience; commercial GC with large developments but no GUC track record; strong banking relationship..." style="font-size:14px;padding:8px 10px;border:1px solid var(--line2);border-radius:6px;background:var(--bluecell);color:var(--ink);width:100%;font-family:inherit;resize:vertical"></textarea>
+      <span class="note">Feeds into the deal description as supporting context / mitigants for UW.</span>
+    </div>
+
+    <div class="btn-row" style="margin-top:18px"><button class="btn" onclick="generate()">Generate one-pager</button></div>
+  </div>
+
+  <!-- ONE-PAGER OUTPUT -->
+  <div class="panel" id="op">
+    <div class="op-head">
+      <div><div class="op-title" id="opName"></div><div class="op-meta" id="opMeta"></div></div>
+      <div id="opStamp" style="font-size:13px;font-weight:700;padding:5px 14px;border-radius:16px"></div>
+    </div>
+
+    <div class="op-cols">
+      <div>
+        <div class="box"><div class="box-h">Deal info</div><div class="box-b" id="boxDeal"></div></div>
+        <div class="box"><div class="box-h">Characteristics</div><div class="box-b" id="boxChar"></div></div>
+        <div class="box"><div class="box-h">Economics</div><div class="box-b" id="boxEcon"></div></div>
+      </div>
+      <div>
+        <div class="box"><div class="box-h">Loan summary</div><div class="box-b" id="boxLoan"></div></div>
+        <div class="box"><div class="box-h">Leverage vs max allowed</div><div class="box-b"><table class="lev" id="tblLev"></table><div class="binding" id="bindingNote"></div></div></div>
+      </div>
+    </div>
+
+    <div class="op-cols">
+      <div class="box"><div class="box-h orange">Funds needed to close</div><div class="box-b" id="boxFunds"></div></div>
+      <div class="box"><div class="box-h orange">Proof of liquidity (bank statements)</div><div class="box-b" id="boxLiq"></div></div>
+    </div>
+
+    <div class="desc" id="descBox"></div>
+    <div class="footer">ALTO Capital internal tool · Not a commitment to lend · All terms subject to UW confirmation · RTL Guidelines V5</div>
+
+    <div class="btn-row no-print" style="margin-top:16px"><button class="btn sec" onclick="backToEdit()">← Edit inputs</button><button class="btn" onclick="window.print()">🖶 Print / Save PDF</button></div>
+  </div>
+</div>
+
+<script>
+document.getElementById('date').value=new Date().toISOString().split('T')[0];
+function v(id){return document.getElementById(id).value.trim();}
+function num(id){return parseFloat(document.getElementById(id).value)||0;}
+function chk(id){return document.getElementById(id).checked;}
+function ltype(){return document.querySelector('input[name=ltype]:checked').value;}
+function fmt(x){return '$'+Math.round(x).toLocaleString();}
+function pct(x){return x.toFixed(2)+'%';}
+function tierOf(e){return e<=2?'none':e<=9?'exp':'inst';}
+function updateTC(){document.getElementById('tc').value=num('aiv')+num('budget');}
+function showTier(){const t=tierOf(num('exp')),el=document.getElementById('tierFlag');const l={none:'No experience (0-2)',exp:'Experienced (3-9)',inst:'Institutional (10+)'};el.className='flag ok';el.textContent='Tier: '+l[t];}
+function checkFico(){const f=num('fico'),el=document.getElementById('ficoFlag');if(!f){el.textContent='';return;}if(f>=700){el.className='flag ok';el.textContent='✓ Full program';}else if(f>=680){el.className='flag warn';el.textContent='⚠ Exp only, −10%, no cash-out';}else if(f>=660){el.className='flag warn';el.textContent='⚠ Exp req, leverage cuts';}else{el.className='flag bad';el.textContent='✗ Below 660 min';}}
+
+function product(){const lt=ltype();if(lt==='ff')return chk('cHeavy')?'ffheavy':'ff';return lt;}
+function txType(){if(chk('cCashout'))return 'refi_co';if(chk('cRefi'))return 'refi_rt';return 'purchase';}
+
+function getMaxLeverage(prod,exp,tx,fico,units,propType,city,fn,mf){
+  let mLTAIV=85,mLTC=85,mLTARV=75;const inst=exp==='inst',e=exp==='exp';
+  if(prod==='ff'){if(inst){mLTAIV=tx==='purchase'?90:85;mLTC=tx==='purchase'?95:90;mLTARV=75;}else if(e){mLTAIV=85;mLTC=90;mLTARV=75;}else{mLTAIV=75;mLTC=80;mLTARV=70;}}
+  else if(prod==='ffheavy'){if(inst){mLTAIV=85;mLTC=85;mLTARV=75;}else if(e){mLTAIV=85;mLTC=85;mLTARV=70;}else{mLTAIV=null;mLTC=null;mLTARV=null;}}
+  else if(prod==='bridge'){if(inst){mLTAIV=tx==='purchase'?85:tx==='refi_rt'?80:75;}else if(e){mLTAIV=tx==='purchase'?85:tx==='refi_rt'?75:70;}else{mLTAIV=tx==='purchase'?75:tx==='refi_rt'?70:null;}mLTC=mLTAIV;mLTARV=mLTAIV;}
+  else if(prod==='guc'){if(inst||e){mLTAIV=85;mLTC=90;mLTARV=75;}else{mLTAIV=null;mLTC=null;mLTARV=null;}}
+  let cuts=[];
+  if(fico<680&&fico>=660){if(mLTAIV)mLTAIV-=10;if(mLTC)mLTC-=10;if(mLTARV)mLTARV-=10;cuts.push('FICO<680 −10%');}
+  const msa5=['austin','bay area','boise','baltimore','chicago','detroit','sacramento','san jose'];const cl=city.toLowerCase();
+  if(msa5.some(m=>cl.includes(m))){if(mLTC)mLTC-=5;if(mLTAIV)mLTAIV-=5;if(mLTARV)mLTARV-=5;cuts.push('MSA −5%');}
+  if(propType==='condo'){if(mLTC)mLTC-=10;if(mLTAIV)mLTAIV-=10;if(mLTARV)mLTARV-=10;cuts.push('Condo −10%');}
+  if(mf||units>4){mLTAIV=mLTAIV?Math.min(mLTAIV,80):80;mLTC=mLTC?Math.min(mLTC,80):80;mLTARV=mLTARV?Math.min(mLTARV,70):70;cuts.push('MF cap 80/70');}
+  if(fn){if(mLTAIV)mLTAIV-=5;if(mLTC)mLTC-=5;if(mLTARV)mLTARV-=5;cuts.push('Foreign −5%');}
+  return {mLTAIV,mLTC,mLTARV,cuts};
+}
+function baseRate(prod){if(prod==='guc')return 8.75;return 8.875;}
+function autoRate(prod,fico,mf,tx,mid,fn){let r=baseRate(prod);if(fico<700)r+=0.25;if(mf)r+=1.00;if(tx==='refi_co')r+=0.50;if(mid)r+=0.25;if(fn)r+=0.75;return r;}
+
+let STATE=null;
+function generate(){
+  updateTC();
+  const prod=product(),tx=txType(),propType=v('propType'),units=num('units');
+  const mf=chk('cMulti'),fn=(v('citizenship')==='fn'),mid=chk('cMid'),heavy=chk('cHeavy');
+  const aiv=num('aiv'),budget=num('budget'),TC=aiv+budget,arv=num('arv')||aiv,term=num('term')||18;
+  const fico=num('fico'),expN=num('exp'),tier=tierOf(expN),city=v('city'),state=v('state');
+  const ltaivPct=num('ltaivPct'),ltcPct=num('ltcPct'),origPct=num('origPct'),reserves=num('reserves'),payoff=num('payoff'),exit=v('exit');
+  const permits=v('permits'),gucExits=num('gucExits');
+  const ignoreDelta=chk('cIgnoreDelta');
+  const name=v('name')||'Unnamed Deal',address=v('address')||'—';
+  const entityName=v('entityName'),marketColor=v('marketColor');
+  const loName=v('loName')||'—';
+  const altomator=v('altomator');
+  const loNotes=v('loNotes');
+  const days=num('daysToClose');
+  const dt=v('date')?new Date(v('date')+'T00:00:00'):new Date();
+  const closeDt=new Date(dt.getTime()+days*86400000);
+  const dateStr=dt.toLocaleDateString('en-US'),closeStr=closeDt.toLocaleDateString('en-US');
+
+  let hard=[],excs=[];
+  const propLabel=mf?'Multifamily':propType==='condo'?'Condo':propType==='mixeduse'?'Mixed Use':'SFR/1-4';
+  const prodLabel={ff:'Light Fix & Flip',ffheavy:'Heavy Fix & Flip',bridge:'Bridge (No Rehab)',guc:'Ground-Up Construction'}[prod];
+  const tierLabel={none:'No Experience',exp:'Experienced',inst:'Institutional'}[tier];
+  const txLabel=tx==='purchase'?'Purchase':tx==='refi_co'?'Cash-Out Refi':'R/T Refi';
+
+  // eligibility hard stops
+  if(fico&&fico<660){hard.push('FICO '+fico+' below 660 minimum');}
+  else if(fico&&fico<680)excs.push('FICO 660-679: experienced only, −10% leverage, no cash-out');
+  if(tier==='none'&&(prod==='guc'||prod==='ffheavy'))hard.push('No-experience borrower ineligible for '+(prod==='guc'?'GUC':'Heavy Rehab'));
+  if(tier==='none'&&tx==='refi_co')hard.push('Cash-out not available with no experience');
+  if(prod==='guc'&&mf)hard.push('GUC not permitted on multifamily');
+  if(units>20)hard.push('MF >20 units ineligible');
+
+  const lev=getMaxLeverage(prod,tier,tx,fico||700,units,propType,city,fn,mf);
+
+  let loan=0,day1=0,holdback=0,achLTC=0,achLTAIV=0,achLTARV=0,binding='';
+  if(lev.mLTC===null){hard.push('No eligible leverage for this product/experience');}
+  else if(TC>0){
+    // LO drives LTC and LTAIV; tool reports structural issues
+    const usedLTAIV=ltaivPct>0?ltaivPct:lev.mLTAIV;
+    const usedLTC=ltcPct>0?ltcPct:lev.mLTC;
+    day1=usedLTAIV/100*aiv;
+    loan=usedLTC/100*TC;
+    holdback=loan-day1;
+    achLTC=TC?loan/TC*100:0;achLTAIV=aiv?day1/aiv*100:0;achLTARV=arv?loan/arv*100:0;
+
+    // structure integrity — flag when the numbers can't add up
+    if(holdback<-1){
+      hard.push('Structure error: Day 1 funding '+fmt(day1)+' exceeds the loan '+fmt(loan)+' (negative holdback). Lower Day-1 LTAIV or raise LTC.');
+    } else if(budget>0 && holdback>budget+1){
+      const fixLTC=(day1+budget)/TC*100;
+      hard.push('Structure error: holdback '+fmt(holdback)+' exceeds the budget '+fmt(budget)+' by '+fmt(holdback-budget)+' — the loan would fund more than the project costs. Lower LTC to ~'+fixLTC.toFixed(2)+'% (or raise budget / Day-1).');
+    } else if(budget===0 && holdback>1){
+      hard.push('Structure error: holdback '+fmt(holdback)+' on a no-budget deal. Day 1 should equal the loan — set LTC so loan = Day 1.');
+    }
+    // leverage ceilings
+    if(achLTC>lev.mLTC+0.5)hard.push('LTC '+achLTC.toFixed(2)+'% exceeds max allowed '+lev.mLTC+'%');
+    if(achLTAIV>lev.mLTAIV+0.5)hard.push('Day-1 LTAIV '+achLTAIV.toFixed(2)+'% exceeds max allowed '+lev.mLTAIV+'%');
+    if(achLTARV>lev.mLTARV+0.5)hard.push('LTARV '+achLTARV.toFixed(2)+'% exceeds max allowed '+lev.mLTARV+'% — decrease the loan amount.');
+
+    if(holdback<0)holdback=0; // for downstream liquidity math after the flag is raised
+    binding = (ltcPct>0?'LTC set by LO at '+usedLTC.toFixed(2)+'%.':'LTC defaulted to max '+lev.mLTC+'%.');
+  }
+  const minFloor=prod==='guc'?150000:125000;
+  if(loan&&loan<minFloor)hard.push('Loan '+fmt(loan)+' below minimum '+fmt(minFloor));
+  if(loan&&units<=4&&loan>5000000)hard.push('Exceeds $5M max (1-4 units)');
+
+  const origFee=origPct/100*loan;
+
+  // rate
+  let rate=v('rate')?num('rate'):autoRate(prod,fico||700,mf,tx,mid,fn);
+
+  // GUC overlays
+  if(prod==='guc'){
+    if(tier==='exp'&&gucExits<3)excs.push('Needs 3+ GUC exits in 36mo for experienced tier');
+    if(achLTC>80&&fico<700)hard.push('GUC >80% LTC requires FICO 700+');
+    if(permits==='no'&&achLTAIV>60)hard.push('GUC >60% LTAIV without permits — cap Day-1 to 60% or get permits');
+    if(tier==='none'&&budget>aiv*0.30)hard.push('No-exp GUC: budget cannot exceed 30% of AIV');
+    if(mid)excs.push('Midstream: inspection report + activity within 3mo required');
+    if(units>=10)excs.push('GUC Development (10+ units): institutional exp, commercial appraisal');
+  }
+  if(state==='TX'&&(prod==='guc'||prod==='bridge'))excs.push('Texas elevated risk — YLM prelim approval');
+  if(propType==='condo')excs.push('Condo: 10% leverage reduction applied');
+  if(fn)excs.push('Foreign national: valid passport + VISA required');
+
+  // profitability (sell exit) -> exception
+  const profit=arv-TC, costOfSale=0.06*arv, carry=loan*rate/100*term/12, margin=profit-costOfSale-carry;
+  const denom=TC*rate/100*term/12, breakLTC=denom>0?((profit-costOfSale)/denom*100):0;
+  if(exit==='sell'){if(margin<0)hard.push('Profitability negative ('+fmt(margin)+'): lower LTC to ~'+Math.max(0,Math.round(breakLTC))+'% to break even');}
+  else if(exit==='rent')excs.push('Hold exit: verify exit DSCR ≥ 1.00x');
+
+  // liquidity
+  const monthlyInt=day1*rate/100/12;
+  const closing=0.06*loan;
+  const sixMo=monthlyInt*6;
+  const tenHold=0.10*holdback;
+  const delta=Math.max(0,budget-holdback);
+  const deltaUsed=ignoreDelta?0:delta;
+  const totalLQ=closing+sixMo+tenHold+deltaUsed;
+  if(delta>0.15*budget&&budget>0)excs.push('Unfinanced budget delta '+fmt(delta)+' exceeds 15% of budget');
+  const downPay=(tx==='purchase')?Math.max(0,aiv-day1):0;
+  const fundsToClose=(tx==='purchase')?(downPay+reserves+closing):(payoff+reserves+closing-day1);
+
+  // verdict color
+  let color,stamp,stampBg;
+  if(hard.length){color='red';stamp='STOP · '+hard.length+' ISSUE'+(hard.length>1?'S':'');stampBg='background:#FCEBEB;color:#A32D2D';}
+  else if(excs.length){color='amber';stamp='REVIEW · '+excs.length+' EXCEPTION'+(excs.length>1?'S':'');stampBg='background:#FDEEE0;color:#C85E0E';}
+  else{color='green';stamp='PASS · CLEAN';stampBg='background:#1A1A1A;color:#fff';}
+
+  STATE={name,address,city,state,dateStr,closeStr,prodLabel,tierLabel,txLabel,propLabel,term,exit,fico,tier,
+    aiv,budget,TC,arv,loan,day1,holdback,rate,achLTC,achLTAIV,achLTARV,lev,binding,
+    closing,sixMo,tenHold,delta,deltaUsed,ignoreDelta,totalLQ,downPay,reserves,payoff,fundsToClose,monthlyInt,
+    margin,profit,costOfSale,carry,mid,heavy,mf,fn,tx,prod,hard,excs,color,stamp,stampBg,loNotes,loName,origFee,origPct,entityName,marketColor,altomator};
+  renderOP();
+}
+
+function rrow(k,val){return '<div class="r"><span class="k">'+k+'</span><span class="v">'+val+'</span></div>';}
+function rtot(k,val){return '<div class="r tot"><span>'+k+'</span><span>'+val+'</span></div>';}
+function renderOP(){
+  const d=STATE;
+  document.getElementById('inputPanel').style.display='none';
+  document.getElementById('op').style.display='block';
+  document.getElementById('opName').textContent=d.name;
+  document.getElementById('opMeta').textContent=d.address+' · '+d.dateStr+' · LO: '+d.loName+(d.altomator?' · ALTOmator #'+d.altomator:'')+' · ALTO Capital · RTL V5';
+  const st=document.getElementById('opStamp');st.textContent=d.stamp;st.style.cssText='font-size:13px;font-weight:700;padding:5px 14px;border-radius:16px;'+d.stampBg;
+
+  document.getElementById('boxDeal').innerHTML=rrow('Borrower',d.name)+rrow('Experience',d.tierLabel)+rrow('FICO',d.fico||'—')+rrow('Term',d.term+' months')+rrow('Close date',d.closeStr)+rrow('Property',d.propLabel)+rrow('Location',(d.city||'—')+', '+(d.state||'—'));
+  document.getElementById('boxChar').innerHTML=rrow('Loan type',d.prodLabel)+rrow('Transaction',d.txLabel)+rrow('Heavy rehab',d.heavy?'Yes':'No')+rrow('Multifamily',d.mf?'Yes':'No')+rrow('Midstream',d.mid?'Yes':'No')+rrow('Foreign national',d.fn?'Yes':'No')+rrow('Exit',d.exit.charAt(0).toUpperCase()+d.exit.slice(1));
+  document.getElementById('boxEcon').innerHTML=rrow('AIV / purchase',fmt(d.aiv))+rrow('Rehab budget',fmt(d.budget))+rrow('Total cost',fmt(d.TC))+rrow('ARV',fmt(d.arv));
+  document.getElementById('boxLoan').innerHTML=rrow('Rate (all-in)',d.rate.toFixed(3)+'%')+rrow('Loan amount',fmt(d.loan))+rrow('Day 1 funding',fmt(d.day1))+rrow('Holdback',fmt(d.holdback))+rrow('Monthly interest',fmt(d.monthlyInt))+rrow('Origination fee',d.origPct.toFixed(2)+'% ('+fmt(d.origFee)+')');
+
+  const lr=(n,c,m)=>{const ok=c<=m+0.5;return '<tr><td>'+n+'</td><td>'+pct(c)+'</td><td>'+(m!==null?pct(m):'N/A')+'</td><td class="'+(ok?'pillok':'pillbad')+'">'+(ok?'OK':'OVER')+'</td></tr>';};
+  document.getElementById('tblLev').innerHTML='<tr><th>Metric</th><th>Current</th><th>Max allowed</th><th>St</th></tr>'+lr('LTC',d.achLTC,d.lev.mLTC)+lr('LTAIV',d.achLTAIV,d.lev.mLTAIV)+lr('LTARV',d.achLTARV,d.lev.mLTARV);
+  document.getElementById('bindingNote').textContent=d.binding+(d.lev.cuts.length?' · Overlays: '+d.lev.cuts.join(', '):'');
+
+  let funds=rrow(d.tx==='purchase'?'Purchase downpayment':'Payoff amount',fmt(d.tx==='purchase'?d.downPay:d.payoff))+rrow('Interest reserves',fmt(d.reserves))+rrow('Closing costs (6%)',fmt(d.closing))+rrow('(Day 1 funding)',fmt(d.day1))+rtot('Total funds to close',fmt(d.fundsToClose));
+  document.getElementById('boxFunds').innerHTML=funds;
+
+  let liq=rrow('Closing costs @ 6%',fmt(d.closing))+rrow('6 month int pmt',fmt(d.sixMo))+rrow('10% holdback',fmt(d.tenHold))+rrow('Delta (budget − holdback)'+(d.ignoreDelta?' — ignored':''),fmt(d.deltaUsed))+rtot('Total liquidity needed',fmt(d.totalLQ));
+  document.getElementById('boxLiq').innerHTML=liq;
+
+  // narrative description
+  const esc=s=>(s||'').replace(/</g,'&lt;');
+  const verdictLine=d.color==='green'?'<b>Verdict: PASS</b> — fits guidelines, ready for UW.':d.color==='amber'?'<b>Verdict: REVIEW</b> — structurable, review the exceptions below.':'<b>Verdict: STOP</b> — does not fit as structured; resolve the issues below before UW.';
+  const txnPhrase=d.txLabel+(d.holdback>0?' w/ Holdback':'');
+  const expPhrase=d.tier==='none'?'The borrower has no completed projects on record':'The borrower has completed '+ (function(){const e=parseInt(document.getElementById('exp').value)||0;return e;})() +' project'+((parseInt(document.getElementById('exp').value)||0)===1?'':'s')+' of similar size and scope';
+  const sponsor=d.name;
+  const vesting=d.entityName?('The property will be vested under '+esc(d.entityName)+' and the main sponsor'+(/ and |,|&/.test(sponsor)?'s':'')+' of the loan will be '+esc(sponsor)+'. '):('The main sponsor'+(/ and |,|&/.test(sponsor)?'s':'')+' of the loan will be '+esc(sponsor)+'. ');
+  const creditPhrase=d.fico?(esc(sponsor)+' has a mid credit score of '+d.fico+'. '):'';
+  const exitWord=d.exit==='sell'?'Sale':d.exit==='rent'?'Rental income or refinance':'Refinance';
+  const marginPhrase=(d.exit==='sell'&&d.loan)?(' Projected net margin at exit is '+fmt(d.margin)+' after sale costs and interest carry.'):'';
+  const mktPhrase=d.marketColor?(' Market: '+esc(d.marketColor)+(/[.!?]$/.test(d.marketColor.trim())?'':'.')):'';
+  const notesPhrase=d.loNotes?(' '+esc(d.loNotes)+(/[.!?]$/.test(d.loNotes.trim())?'':'.')):'';
+
+  const narrative =
+    '<b>'+txnPhrase+'</b> transaction at '+esc(d.address)+'. '+
+    expPhrase+'. '+
+    vesting+
+    creditPhrase+
+    'The current loan structure has a total loan amount of '+fmt(d.loan)+', with the LTAIV at '+d.achLTAIV.toFixed(2)+'% and the LTC at '+d.achLTC.toFixed(2)+'% (LTARV '+d.achLTARV.toFixed(2)+'%). '+
+    'The loan will mature in '+d.term+' months and the borrower plans on repaying the loan through '+exitWord+'.'+
+    marginPhrase+
+    mktPhrase+
+    notesPhrase;
+
+  const excHtml=(d.hard.length||d.excs.length)?'<div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--line2)"><b>Possible exceptions / stops:</b><ul>'+d.hard.map(h=>'<li style="color:#A32D2D">⛔ '+h+'</li>').join('')+d.excs.map(e=>'<li style="color:#854F0B">⚠ '+e+'</li>').join('')+'</ul></div>':'';
+  document.getElementById('descBox').className='desc '+d.color;
+  document.getElementById('descBox').innerHTML='<div class="desc-h">Deal description</div><div style="margin-bottom:8px">'+narrative+'</div>'+verdictLine+excHtml;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function backToEdit(){document.getElementById('op').style.display='none';document.getElementById('inputPanel').style.display='block';window.scrollTo({top:0,behavior:'smooth'});}
+updateTC();showTier();
+</script>
+</body>
+</html>

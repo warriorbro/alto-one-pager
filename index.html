@@ -106,12 +106,13 @@
 
     <div class="sub">Characteristics (select all that apply)</div>
     <div class="check-group">
-      <label class="chk"><input type="checkbox" id="cPurchase" checked> Purchase</label>
-      <label class="chk"><input type="checkbox" id="cCashout"> Cash-Out</label>
+      <label class="chk"><input type="checkbox" id="cPurchase" checked onchange="syncTx()"> Purchase</label>
+      <label class="chk"><input type="checkbox" id="cCashout" onchange="syncTx()"> Cash-Out</label>
+      <label class="chk"><input type="checkbox" id="cRefi" onchange="syncTx()"> Re-Fi / Payoff</label>
+      <label class="chk"><input type="checkbox" id="cFreeClear" onchange="syncTx()"> Owned Free &amp; Clear</label>
       <label class="chk"><input type="checkbox" id="cHeavy"> Heavy Rehab</label>
       <label class="chk"><input type="checkbox" id="cMulti"> Multifamily</label>
       <label class="chk"><input type="checkbox" id="cMid"> Midstream</label>
-      <label class="chk"><input type="checkbox" id="cRefi"> Re-Fi / Payoff</label>
       <label class="chk"><input type="checkbox" id="cIgnoreDelta"> Ignore Delta</label>
     </div>
 
@@ -131,7 +132,7 @@
       <div class="field"><label>Units</label><input type="number" id="units" value="1" min="1"></div>
       <div class="field"><label>Rate (%) <span class="note">blank = auto</span></label><input type="number" id="rate" step="0.125" placeholder="auto"></div>
       <div class="field"><label>Interest reserves ($)</label><input type="number" id="reserves" value="0"></div>
-      <div class="field"><label>Payoff ($) <span class="note">(refi)</span></label><input type="number" id="payoff" value="0"></div>
+      <div class="field" id="payoffField"><label>Payoff ($) <span class="note">(refi)</span></label><input type="number" id="payoff" value="0"></div>
       <div class="field"><label>GUC exits</label><input type="number" id="gucExits" value="0" min="0"></div>
       <div class="field"><label>Permits? (GUC)</label><select id="permits"><option value="na">N/A</option><option value="yes">Yes</option><option value="no">No</option></select></div>
       <div class="field"><label>Exit</label><select id="exit"><option value="sell">Sell</option><option value="rent">Rent/Hold</option><option value="refi">Refi out</option></select></div>
@@ -197,14 +198,20 @@ function showTier(){const t=tierOf(num('exp')),el=document.getElementById('tierF
 function checkFico(){const f=num('fico'),el=document.getElementById('ficoFlag');if(!f){el.textContent='';return;}if(f>=700){el.className='flag ok';el.textContent='✓ Full program';}else if(f>=680){el.className='flag warn';el.textContent='⚠ Exp only, −10%, no cash-out';}else if(f>=660){el.className='flag warn';el.textContent='⚠ Exp req, leverage cuts';}else{el.className='flag bad';el.textContent='✗ Below 660 min';}}
 
 function product(){const lt=ltype();if(lt==='ff')return chk('cHeavy')?'ffheavy':'ff';return lt;}
-function txType(){if(chk('cCashout'))return 'refi_co';if(chk('cRefi'))return 'refi_rt';return 'purchase';}
+function txType(){if(chk('cFreeClear'))return 'refi_rt';if(chk('cCashout'))return 'refi_co';if(chk('cRefi'))return 'refi_rt';return 'purchase';}
+function syncTx(){
+  const fc=chk('cFreeClear');
+  if(fc){document.getElementById('cPurchase').checked=false;document.getElementById('cRefi').checked=false;document.getElementById('cCashout').checked=false;
+    document.getElementById('payoff').value=0;document.getElementById('payoffField').style.display='none';}
+  else{document.getElementById('payoffField').style.display='';}
+}
 
-function getMaxLeverage(prod,exp,tx,fico,units,propType,city,fn,mf){
+function getMaxLeverage(prod,exp,tx,fico,units,propType,city,fn,mf,permits){
   let mLTAIV=85,mLTC=85,mLTARV=75;const inst=exp==='inst',e=exp==='exp';
   if(prod==='ff'){if(inst){mLTAIV=tx==='purchase'?90:85;mLTC=tx==='purchase'?95:90;mLTARV=75;}else if(e){mLTAIV=85;mLTC=90;mLTARV=75;}else{mLTAIV=75;mLTC=80;mLTARV=70;}}
   else if(prod==='ffheavy'){if(inst){mLTAIV=85;mLTC=85;mLTARV=75;}else if(e){mLTAIV=85;mLTC=85;mLTARV=70;}else{mLTAIV=null;mLTC=null;mLTARV=null;}}
   else if(prod==='bridge'){if(inst){mLTAIV=tx==='purchase'?85:tx==='refi_rt'?80:75;}else if(e){mLTAIV=tx==='purchase'?85:tx==='refi_rt'?75:70;}else{mLTAIV=tx==='purchase'?75:tx==='refi_rt'?70:null;}mLTC=mLTAIV;mLTARV=mLTAIV;}
-  else if(prod==='guc'){if(inst||e){mLTAIV=85;mLTC=90;mLTARV=75;}else{mLTAIV=null;mLTC=null;mLTARV=null;}}
+  else if(prod==='guc'){if(inst||e){mLTAIV=(permits==='yes')?70:60;mLTC=90;mLTARV=75;}else{mLTAIV=null;mLTC=null;mLTARV=null;}}
   let cuts=[];
   if(fico<680&&fico>=660){if(mLTAIV)mLTAIV-=10;if(mLTC)mLTC-=10;if(mLTARV)mLTARV-=10;cuts.push('FICO<680 −10%');}
   const msa5=['austin','bay area','boise','baltimore','chicago','detroit','sacramento','san jose'];const cl=city.toLowerCase();
@@ -221,10 +228,12 @@ let STATE=null;
 function generate(){
   updateTC();
   const prod=product(),tx=txType(),propType=v('propType'),units=num('units');
+  const freeClear=chk('cFreeClear');
   const mf=chk('cMulti'),fn=(v('citizenship')==='fn'),mid=chk('cMid'),heavy=chk('cHeavy');
   const aiv=num('aiv'),budget=num('budget'),TC=aiv+budget,arv=num('arv')||aiv,term=num('term')||18;
   const fico=num('fico'),expN=num('exp'),tier=tierOf(expN),city=v('city'),state=v('state');
-  const ltaivPct=num('ltaivPct'),ltcPct=num('ltcPct'),origPct=num('origPct'),reserves=num('reserves'),payoff=num('payoff'),exit=v('exit');
+  const ltaivPct=num('ltaivPct'),ltcPct=num('ltcPct'),origPct=num('origPct'),reserves=num('reserves'),exit=v('exit');
+  const payoff=freeClear?0:num('payoff');
   const permits=v('permits'),gucExits=num('gucExits');
   const ignoreDelta=chk('cIgnoreDelta');
   const name=v('name')||'Unnamed Deal',address=v('address')||'—';
@@ -241,7 +250,7 @@ function generate(){
   const propLabel=mf?'Multifamily':propType==='condo'?'Condo':propType==='mixeduse'?'Mixed Use':'SFR/1-4';
   const prodLabel={ff:'Light Fix & Flip',ffheavy:'Heavy Fix & Flip',bridge:'Bridge (No Rehab)',guc:'Ground-Up Construction'}[prod];
   const tierLabel={none:'No Experience',exp:'Experienced',inst:'Institutional'}[tier];
-  const txLabel=tx==='purchase'?'Purchase':tx==='refi_co'?'Cash-Out Refi':'R/T Refi';
+  const txLabel=freeClear?'Refinance — owned free & clear':tx==='purchase'?'Purchase':tx==='refi_co'?'Cash-Out Refi':'R/T Refi';
 
   // eligibility hard stops
   if(fico&&fico<660){hard.push('FICO '+fico+' below 660 minimum');}
@@ -251,7 +260,7 @@ function generate(){
   if(prod==='guc'&&mf)hard.push('GUC not permitted on multifamily');
   if(units>20)hard.push('MF >20 units ineligible');
 
-  const lev=getMaxLeverage(prod,tier,tx,fico||700,units,propType,city,fn,mf);
+  const lev=getMaxLeverage(prod,tier,tx,fico||700,units,propType,city,fn,mf,permits);
 
   let loan=0,day1=0,holdback=0,achLTC=0,achLTAIV=0,achLTARV=0,binding='';
   if(lev.mLTC===null){hard.push('No eligible leverage for this product/experience');}
@@ -275,7 +284,10 @@ function generate(){
     }
     // leverage ceilings
     if(achLTC>lev.mLTC+0.5)hard.push('LTC '+achLTC.toFixed(2)+'% exceeds max allowed '+lev.mLTC+'%');
-    if(achLTAIV>lev.mLTAIV+0.5)hard.push('Day-1 LTAIV '+achLTAIV.toFixed(2)+'% exceeds max allowed '+lev.mLTAIV+'%');
+    if(achLTAIV>lev.mLTAIV+0.5){
+      if(prod==='guc')excs.push('GUC Day-1-to-land '+achLTAIV.toFixed(2)+'% exceeds the '+lev.mLTAIV+'% land-draw cap'+(permits==='yes'?' (70% with issued permits, case-by-case)':' (60%; up to 70% only with issued permits)')+' — reduce Day-1 LTAIV.');
+      else hard.push('Day-1 LTAIV '+achLTAIV.toFixed(2)+'% exceeds max allowed '+lev.mLTAIV+'%');
+    }
     if(achLTARV>lev.mLTARV+0.5)hard.push('LTARV '+achLTARV.toFixed(2)+'% exceeds max allowed '+lev.mLTARV+'% — decrease the loan amount.');
 
     if(holdback<0)holdback=0; // for downstream liquidity math after the flag is raised
@@ -294,7 +306,6 @@ function generate(){
   if(prod==='guc'){
     if(tier==='exp'&&gucExits<3)excs.push('Needs 3+ GUC exits in 36mo for experienced tier');
     if(achLTC>80&&fico<700)hard.push('GUC >80% LTC requires FICO 700+');
-    if(permits==='no'&&achLTAIV>60)hard.push('GUC >60% LTAIV without permits — cap Day-1 to 60% or get permits');
     if(tier==='none'&&budget>aiv*0.30)hard.push('No-exp GUC: budget cannot exceed 30% of AIV');
     if(mid)excs.push('Midstream: inspection report + activity within 3mo required');
     if(units>=10)excs.push('GUC Development (10+ units): institutional exp, commercial appraisal');
@@ -320,6 +331,11 @@ function generate(){
   const totalLQ=closing+sixMo+tenHold+deltaUsed+downPay;
   if(delta>0.15*budget&&budget>0)excs.push('Unfinanced budget delta '+fmt(delta)+' exceeds 15% of budget');
   const fundsToClose=(tx==='purchase')?(downPay+reserves+closing):(payoff+reserves+closing-day1);
+  const cashToBorrower=(tx!=='purchase'&&fundsToClose<0)?Math.abs(fundsToClose):0;
+  if(cashToBorrower>0){
+    if(freeClear)excs.push('Owned free & clear: borrower receives '+fmt(cashToBorrower)+' cash to borrower at close (Day 1 net of closing/reserves, no payoff) — UW to confirm use of funds & title/lien status.');
+    else excs.push('Borrower receives '+fmt(cashToBorrower)+' cash to borrower at close — UW to confirm use of funds.');
+  }
 
   // verdict color
   let color,stamp,stampBg;
@@ -330,7 +346,7 @@ function generate(){
   STATE={name,address,city,state,dateStr,closeStr,prodLabel,tierLabel,txLabel,propLabel,term,exit,fico,tier,
     aiv,budget,TC,arv,loan,day1,holdback,rate,achLTC,achLTAIV,achLTARV,lev,binding,
     closing,sixMo,tenHold,delta,deltaUsed,ignoreDelta,totalLQ,downPay,reserves,payoff,fundsToClose,monthlyInt,
-    margin,profit,costOfSale,carry,mid,heavy,mf,fn,tx,prod,hard,excs,color,stamp,stampBg,loNotes,loName,origFee,origPct,entityName,marketColor,altomator};
+    margin,profit,costOfSale,carry,mid,heavy,mf,fn,tx,prod,hard,excs,color,stamp,stampBg,loNotes,loName,origFee,origPct,entityName,marketColor,altomator,freeClear,cashToBorrower};
   renderOP();
 }
 
@@ -353,7 +369,15 @@ function renderOP(){
   document.getElementById('tblLev').innerHTML='<tr><th>Metric</th><th>Current</th><th>Max allowed</th><th>St</th></tr>'+lr('LTC',d.achLTC,d.lev.mLTC)+lr('LTAIV',d.achLTAIV,d.lev.mLTAIV)+lr('LTARV',d.achLTARV,d.lev.mLTARV);
   document.getElementById('bindingNote').textContent=d.binding+(d.lev.cuts.length?' · Overlays: '+d.lev.cuts.join(', '):'');
 
-  let funds=rrow(d.tx==='purchase'?'Purchase downpayment':'Payoff amount',fmt(d.tx==='purchase'?d.downPay:d.payoff))+rrow('Interest reserves',fmt(d.reserves))+rrow('Closing costs (6%)',fmt(d.closing))+rrow('(Day 1 funding)',fmt(d.day1))+rtot('Total funds to close',fmt(d.fundsToClose));
+  let funds;
+  if(d.tx==='purchase'){
+    funds=rrow('Purchase downpayment',fmt(d.downPay))+rrow('Interest reserves',fmt(d.reserves))+rrow('Closing costs (6%)',fmt(d.closing))+rrow('(Day 1 funding)',fmt(d.day1))+rtot('Total funds to close',fmt(d.fundsToClose));
+  } else {
+    const isCash=d.fundsToClose<0;
+    const totRow='<div class="r tot"><span>'+(isCash?'Cash to borrower (day 1)':'Total funds to close')+'</span><span'+(isCash?' style="color:var(--tangerine-dk)"':'')+'>'+fmt(Math.abs(d.fundsToClose))+'</span></div>';
+    const payoffRow=d.freeClear?rrow('Payoff (owned free & clear)','$0'):rrow('Payoff amount',fmt(d.payoff));
+    funds=payoffRow+rrow('Interest reserves',fmt(d.reserves))+rrow('Closing costs (6%)',fmt(d.closing))+rrow('Less: Day 1 funding','('+fmt(d.day1)+')')+totRow;
+  }
   document.getElementById('boxFunds').innerHTML=funds;
 
   let liq=rrow('Closing costs @ 6%',fmt(d.closing))+rrow('6 month int pmt',fmt(d.sixMo))+rrow('10% holdback',fmt(d.tenHold))+rrow('Delta (budget − holdback)'+(d.ignoreDelta?' — ignored':''),fmt(d.deltaUsed))+(d.tx==='purchase'?rrow('Purchase downpayment',fmt(d.downPay)):'')+rtot('Total liquidity needed',fmt(d.totalLQ));
@@ -369,6 +393,7 @@ function renderOP(){
   const creditPhrase=d.fico?(esc(sponsor)+' has a mid credit score of '+d.fico+'. '):'';
   const exitWord=d.exit==='sell'?'Sale':d.exit==='rent'?'Rental income or refinance':'Refinance';
   const marginPhrase=(d.exit==='sell'&&d.loan)?(' Projected net margin at exit is '+fmt(d.margin)+' after sale costs and interest carry.'):'';
+  const closePhrase=(d.tx==='purchase')?(' The borrower brings '+fmt(d.fundsToClose)+' to close.'):(d.fundsToClose<0?(' At close the borrower receives '+fmt(Math.abs(d.fundsToClose))+' in cash to borrower after payoff and costs.'):(' The borrower brings '+fmt(d.fundsToClose)+' to close after payoff.'));
   const mktPhrase=d.marketColor?(' Market: '+esc(d.marketColor)+(/[.!?]$/.test(d.marketColor.trim())?'':'.')):'';
   const notesPhrase=d.loNotes?(' '+esc(d.loNotes)+(/[.!?]$/.test(d.loNotes.trim())?'':'.')):'';
 
@@ -380,6 +405,7 @@ function renderOP(){
     'The current loan structure has a total loan amount of '+fmt(d.loan)+', with the LTAIV at '+d.achLTAIV.toFixed(2)+'% and the LTC at '+d.achLTC.toFixed(2)+'% (LTARV '+d.achLTARV.toFixed(2)+'%). '+
     'The loan will mature in '+d.term+' months and the borrower plans on repaying the loan through '+exitWord+'.'+
     marginPhrase+
+    closePhrase+
     mktPhrase+
     notesPhrase;
 
